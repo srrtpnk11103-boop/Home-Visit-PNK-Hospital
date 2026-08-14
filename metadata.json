@@ -1,0 +1,10 @@
+{
+  "name": "Remix ระบบเยี่ยมบ้านผู้ป่วย รพ.โพนนาแก้ว",
+  "description": "ระบบติดตามเยี่ยมบ้านผู้ป่วย กลุ่มงานบริการด้านปฐมภูมิและองค์รวม โรงพยาบาลโพนนาแก้ว (Smart GPS, Clinical Dashboard, Triage Tracking, Wound Monitoring \u0026 Longitudinal Health Trends)",
+  "requestFramePermissions": [
+    "geolocation"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
