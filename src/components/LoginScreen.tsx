@@ -222,6 +222,48 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onLoginSuccess }) => {
                   </div>
                 </div>
 
+                {/* Quick Staff Login Options */}
+                <div className="pt-2 border-t border-slate-800">
+                  <p className="text-[11px] font-semibold text-slate-400 mb-2">
+                    เลือกเข้าสู่ระบบด่วน (สำหรับบุคลากรประจำทีม):
+                  </p>
+                  <div className="grid grid-cols-2 gap-2">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setUsername('admin');
+                        setPassword('password123');
+                      }}
+                      className="text-left p-2 rounded-xl bg-slate-800/60 hover:bg-slate-800 border border-slate-700/60 text-xs transition-colors flex items-center gap-2"
+                    >
+                      <div className="w-6 h-6 rounded-full bg-red-600 text-white flex items-center justify-center font-bold text-[10px] shrink-0">
+                        ผอ
+                      </div>
+                      <div className="truncate">
+                        <div className="text-white font-medium truncate text-[11px]">นพ.อนันต์ (Admin)</div>
+                        <div className="text-[10px] text-slate-400">username: admin</div>
+                      </div>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setUsername('nurse_somjai');
+                        setPassword('123456');
+                      }}
+                      className="text-left p-2 rounded-xl bg-slate-800/60 hover:bg-slate-800 border border-slate-700/60 text-xs transition-colors flex items-center gap-2"
+                    >
+                      <div className="w-6 h-6 rounded-full bg-indigo-600 text-white flex items-center justify-center font-bold text-[10px] shrink-0">
+                        สม
+                      </div>
+                      <div className="truncate">
+                        <div className="text-white font-medium truncate text-[11px]">พว.สมใจ (พยาบาล)</div>
+                        <div className="text-[10px] text-slate-400">username: nurse_somjai</div>
+                      </div>
+                    </button>
+                  </div>
+                </div>
+
                 {/* Submit Button */}
                 <button
                   type="submit"

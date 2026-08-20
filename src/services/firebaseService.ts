@@ -5,13 +5,13 @@ import {
   deleteDoc,
   onSnapshot,
   query,
-  orderBy,
   writeBatch,
   getDocs
 } from 'firebase/firestore';
 import { db } from '../lib/firebase';
 import { Patient, VisitRecord, User } from '../types';
 import { initialStaffUsers } from '../data/mockUsers';
+import { initialMockPatients } from '../data/mockPatients';
 
 const PATIENTS_COLLECTION = 'patients';
 const USERS_COLLECTION = 'users';
@@ -36,9 +36,11 @@ function sanitizeForFirestore(obj: any): any {
   return sanitized;
 }
 
+let hasAutoSeeded = false;
+
 /**
  * Real-time subscription to patients collection
- * Automatically broadcasts updates to all active sessions/devices
+ * Automatically broadcasts updates to all active sessions/devices/links
  */
 export function subscribeToPatients(
   onData: (patients: Patient[]) => void,
@@ -50,7 +52,26 @@ export function subscribeToPatients(
 
     const unsubscribe = onSnapshot(
       q,
-      (snapshot) => {
+      async (snapshot) => {
+        if (snapshot.empty && !hasAutoSeeded) {
+          hasAutoSeeded = true;
+          // Check if system initialized
+          console.log('Patients collection in Firestore is empty. Initializing default patient database...');
+          try {
+            const batch = writeBatch(db);
+            for (const p of initialMockPatients) {
+              const pRef = doc(db, PATIENTS_COLLECTION, p.id);
+              batch.set(pRef, sanitizeForFirestore(p));
+            }
+            await batch.commit();
+            console.log('Successfully seeded initial patients to Firestore Cloud DB');
+          } catch (seedErr) {
+            console.error('Error auto-seeding initial patients:', seedErr);
+          }
+          onData(initialMockPatients);
+          return;
+        }
+
         const patientsList: Patient[] = [];
         snapshot.forEach((docSnap) => {
           const data = docSnap.data();
