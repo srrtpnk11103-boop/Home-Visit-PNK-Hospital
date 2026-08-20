@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { 
   Lock, 
   User as UserIcon, 
@@ -11,7 +11,8 @@ import {
 } from 'lucide-react';
 import { HospitalLogo } from './HospitalLogo';
 import { User } from '../types';
-import { getStoredUsers, setStoredCurrentUser } from '../data/mockUsers';
+import { getStoredUsers, saveStoredUsers, setStoredCurrentUser } from '../data/mockUsers';
+import { subscribeToStaffUsers, saveUserToFirestore } from '../services/firebaseService';
 
 interface LoginScreenProps {
   onLoginSuccess: (user: User) => void;
@@ -24,6 +25,17 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onLoginSuccess }) => {
   const [rememberMe, setRememberMe] = useState(true);
   const [errorMsg, setErrorMsg] = useState('');
   const [isLoading, setIsLoading] = useState(false);
+
+  useEffect(() => {
+    const unsub = subscribeToStaffUsers((liveUsers) => {
+      if (liveUsers && liveUsers.length > 0) {
+        saveStoredUsers(liveUsers);
+      }
+    });
+    return () => {
+      if (typeof unsub === 'function') unsub();
+    };
+  }, []);
 
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault();
@@ -40,7 +52,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onLoginSuccess }) => {
 
     setIsLoading(true);
 
-    setTimeout(() => {
+    setTimeout(async () => {
       const users = getStoredUsers();
       const user = users.find(
         (u) => u.username.toLowerCase() === username.trim().toLowerCase()
@@ -63,6 +75,12 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onLoginSuccess }) => {
         lastLogin: new Date().toISOString(),
       };
 
+      try {
+        await saveUserToFirestore(updatedUser);
+      } catch (e) {
+        // silent fail
+      }
+
       if (rememberMe) {
         setStoredCurrentUser(updatedUser);
       } else {
@@ -71,7 +89,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onLoginSuccess }) => {
 
       setIsLoading(false);
       onLoginSuccess(updatedUser);
-    }, 350);
+    }, 250);
   };
 
   return (

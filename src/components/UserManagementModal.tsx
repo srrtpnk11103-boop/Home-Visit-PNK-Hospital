@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { 
   Users, 
   X, 
@@ -22,6 +22,7 @@ import {
 } from 'lucide-react';
 import { User, UserRole } from '../types';
 import { getStoredUsers, saveStoredUsers, setStoredCurrentUser, initialStaffUsers } from '../data/mockUsers';
+import { subscribeToStaffUsers, saveUserToFirestore, deleteUserFromFirestore } from '../services/firebaseService';
 import { HospitalLogo } from './HospitalLogo';
 
 interface UserManagementModalProps {
@@ -84,6 +85,19 @@ export const UserManagementModal: React.FC<UserManagementModalProps> = ({
   const [filterRole, setFilterRole] = useState<'all' | UserRole>('all');
   const [successToast, setSuccessToast] = useState('');
   const [errorToast, setErrorToast] = useState('');
+
+  // Subscribe to real-time staff users in Firestore
+  useEffect(() => {
+    const unsub = subscribeToStaffUsers((liveUsers) => {
+      if (liveUsers && liveUsers.length > 0) {
+        setUsers(liveUsers);
+        saveStoredUsers(liveUsers);
+      }
+    });
+    return () => {
+      if (typeof unsub === 'function') unsub();
+    };
+  }, []);
 
   // Modals inside user management
   const [isAddUserOpen, setIsAddUserOpen] = useState(false);
@@ -158,7 +172,7 @@ export const UserManagementModal: React.FC<UserManagementModalProps> = ({
     setIsAddUserOpen(false);
   };
 
-  const handleSaveUser = (e: React.FormEvent) => {
+  const handleSaveUser = async (e: React.FormEvent) => {
     e.preventDefault();
 
     if (!formData.username.trim() || !formData.name.trim()) {
@@ -203,6 +217,12 @@ export const UserManagementModal: React.FC<UserManagementModalProps> = ({
       setUsers(updatedList);
       saveStoredUsers(updatedList);
 
+      try {
+        await saveUserToFirestore(updated);
+      } catch (err) {
+        console.warn('Firestore save user warning:', err);
+      }
+
       if (currentUser.id === editingUser.id) {
         setStoredCurrentUser(updated);
         onCurrentUserUpdated(updated);
@@ -229,12 +249,19 @@ export const UserManagementModal: React.FC<UserManagementModalProps> = ({
       updatedList = [newUser, ...users];
       setUsers(updatedList);
       saveStoredUsers(updatedList);
+
+      try {
+        await saveUserToFirestore(newUser);
+      } catch (err) {
+        console.warn('Firestore save new user warning:', err);
+      }
+
       setIsAddUserOpen(false);
       showNotification(`เพิ่มผู้ใช้งานใหม่ "${newUser.name}" (@${newUser.username}) สำเร็จ`);
     }
   };
 
-  const handleResetPasswordSubmit = (e: React.FormEvent) => {
+  const handleResetPasswordSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!resetPasswordUser) return;
 
@@ -243,18 +270,26 @@ export const UserManagementModal: React.FC<UserManagementModalProps> = ({
       return;
     }
 
+    const updatedUser = {
+      ...resetPasswordUser,
+      password: newPasswordValue,
+    };
+
     const updatedList = users.map((u) => {
       if (u.id === resetPasswordUser.id) {
-        return {
-          ...u,
-          password: newPasswordValue,
-        };
+        return updatedUser;
       }
       return u;
     });
 
     setUsers(updatedList);
     saveStoredUsers(updatedList);
+
+    try {
+      await saveUserToFirestore(updatedUser);
+    } catch (err) {
+      console.warn('Firestore update password warning:', err);
+    }
 
     if (currentUser.id === resetPasswordUser.id) {
       const updatedCurrent = { ...currentUser, password: newPasswordValue };
@@ -267,7 +302,7 @@ export const UserManagementModal: React.FC<UserManagementModalProps> = ({
     setNewPasswordValue('');
   };
 
-  const handleDeleteUserConfirm = () => {
+  const handleDeleteUserConfirm = async () => {
     if (!userToDelete) return;
 
     if (userToDelete.id === currentUser.id) {
@@ -276,10 +311,20 @@ export const UserManagementModal: React.FC<UserManagementModalProps> = ({
       return;
     }
 
-    const updatedList = users.filter((u) => u.id !== userToDelete.id);
+    const deleteTargetId = userToDelete.id;
+    const deleteTargetName = userToDelete.name;
+
+    const updatedList = users.filter((u) => u.id !== deleteTargetId);
     setUsers(updatedList);
     saveStoredUsers(updatedList);
-    showNotification(`ลบบัญชีผู้ใช้ "${userToDelete.name}" ออกจากระบบแล้ว`);
+
+    try {
+      await deleteUserFromFirestore(deleteTargetId);
+    } catch (err) {
+      console.warn('Firestore delete user warning:', err);
+    }
+
+    showNotification(`ลบบัญชีผู้ใช้ "${deleteTargetName}" ออกจากระบบแล้ว`);
     setUserToDelete(null);
   };
 

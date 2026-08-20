@@ -1,0 +1,51 @@
+{
+  "entities": {
+    "Patient": {
+      "collection": "patients",
+      "fields": {
+        "id": { "type": "string" },
+        "hn": { "type": "string" },
+        "cid": { "type": "string" },
+        "name": { "type": "string" },
+        "gender": { "type": "string" },
+        "age": { "type": "number" },
+        "birthDate": { "type": "string" },
+        "phone": { "type": "string" },
+        "caregiverName": { "type": "string" },
+        "caregiverRelation": { "type": "string" },
+        "caregiverPhone": { "type": "string" },
+        "address": { "type": "string" },
+        "village": { "type": "string" },
+        "subdistrict": { "type": "string" },
+        "district": { "type": "string" },
+        "province": { "type": "string" },
+        "lat": { "type": "number" },
+        "lng": { "type": "number" },
+        "triage": { "type": "string" },
+        "adlScore": { "type": "number" },
+        "adlCategory": { "type": "string" },
+        "diseases": { "type": "array" },
+        "medicalDevices": { "type": "array" },
+        "wounds": { "type": "array" },
+        "assignedTo": { "type": "map" },
+        "lastVisitedDate": { "type": "string" },
+        "nextVisitDueDate": { "type": "string" },
+        "status": { "type": "string" },
+        "notes": { "type": "string" },
+        "history": { "type": "array" }
+      }
+    },
+    "User": {
+      "collection": "users",
+      "fields": {
+        "id": { "type": "string" },
+        "username": { "type": "string" },
+        "name": { "type": "string" },
+        "role": { "type": "string" },
+        "roleLabel": { "type": "string" },
+        "department": { "type": "string" },
+        "hospital": { "type": "string" }
+      }
+    }
+  }
+}

@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { User } from '../types';
 import { getStoredUsers, saveStoredUsers, setStoredCurrentUser } from '../data/mockUsers';
+import { saveUserToFirestore } from '../services/firebaseService';
 import { HospitalLogo } from './HospitalLogo';
 
 interface UserProfileModalProps {
@@ -42,7 +43,7 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({
 
   const isAdmin = currentUser.role === 'admin';
 
-  const handleChangePassword = (e: React.FormEvent) => {
+  const handleChangePassword = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMsg('');
     setSuccessMsg('');
@@ -81,6 +82,12 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({
     saveStoredUsers(updatedUsers);
     setStoredCurrentUser(updatedCurrent);
     onUserUpdated(updatedCurrent);
+
+    try {
+      await saveUserToFirestore(updatedCurrent);
+    } catch (err) {
+      console.warn('Could not sync password to Firestore:', err);
+    }
 
     setSuccessMsg('เปลี่ยนรหัสผ่านสำเร็จเรียบร้อย');
     setOldPassword('');
